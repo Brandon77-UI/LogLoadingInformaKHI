@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Log Loading Area</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #eeede9;
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #9c9a92;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --blue-bg: #e6f1fb;
+    --blue-text: #0c447c;
+    --blue-border: #185fa5;
+    --green-bg: #eaf3de;
+    --green-text: #27500a;
+    --warn-bg: #faeeda;
+    --warn-text: #633806;
+    --danger-bg: #fcebeb;
+    --danger-text: #791f1f;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a28;
+      --bg3: #333330;
+      --text: #e8e6de;
+      --text2: #a8a69e;
+      --text3: #6b6b67;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --blue-bg: #0c2a4a;
+      --blue-text: #85b7eb;
+      --blue-border: #185fa5;
+      --green-bg: #17340a;
+      --green-text: #97c459;
+      --warn-bg: #412402;
+      --warn-text: #fac775;
+      --danger-bg: #2d0f0f;
+      --danger-text: #f09595;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-title { font-size: 16px; font-weight: 600; }
+  .header-sub { font-size: 11px; color: var(--text3); font-family: monospace; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+  .tab-row {
+    display: flex;
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 12px;
+    gap: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tab.active {
+    color: var(--blue-text);
+    border-bottom-color: var(--blue-border);
+  }
+  .wrap { padding: 14px; max-width: 480px; margin: 0 auto; }
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 12px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 5px;
+    margin-top: 12px;
+  }
+  label:first-of-type { margin-top: 0; }
+  .required { color: #e24b4a; }
+  input, select, textarea {
+    width: 100%;
+    font-size: 15px;
+    padding: 10px 12px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg2);
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--blue-border);
+    box-shadow: 0 0 0 3px rgba(24,95,165,0.12);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b67' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+  textarea { resize: none; line-height: 1.6; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* Photo slots */
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .photo-slot-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .photo-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 80px;
+    padding: 12px 8px;
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg2);
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .photo-btn svg { width: 24px; height: 24px; stroke: var(--text2); fill: none; }
+  .photo-btn:active { background: var(--bg3); }
+  .photo-wrap { display: none; position: relative; margin-top: 4px; }
+  .photo-wrap canvas { width: 100%; border-radius: var(--radius); border: 0.5px solid var(--border); display: block; }
+  .retake-btn {
+    position: absolute; top: 6px; right: 6px;
+    background: rgba(0,0,0,0.6); color: #fff;
+    border: none; border-radius: 6px;
+    font-size: 11px; padding: 4px 9px; cursor: pointer;
+  }
+  .slot-group-label {
+    font-size: 13px; font-weight: 500; color: var(--text);
+    margin-bottom: 8px; margin-top: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .slot-group-label:first-child { margin-top: 0; }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%; padding: 14px;
+    background: var(--blue-bg); color: var(--blue-text);
+    border: 0.5px solid var(--blue-border);
+    border-radius: var(--radius-lg);
+    font-size: 16px; font-weight: 600;
+    cursor: pointer; margin-top: 4px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .submit-btn:active { opacity: .8; }
+  .submit-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* Progress */
+  .progress-wrap { display: none; margin-top: 12px; }
+  .progress-track { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .progress-bar { height: 6px; background: var(--blue-border); border-radius: 3px; width: 0; transition: width .5s ease; }
+  .progress-steps {
+    display: flex; justify-content: space-between;
+    margin-top: 10px; gap: 6px;
+  }
+  .progress-step {
+    flex: 1; text-align: center; font-size: 11px;
+    color: var(--text3); display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+  }
+  .progress-step .step-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--bg3); border: 1.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; transition: all .3s;
+  }
+  .progress-step.done .step-dot {
+    background: var(--green-bg); border-color: var(--green-text);
+    color: var(--green-text);
+  }
+  .progress-step.active .step-dot {
+    background: var(--blue-bg); border-color: var(--blue-border);
+    color: var(--blue-text); animation: pulse-dot .8s ease-in-out infinite;
+  }
+  .progress-step.done { color: var(--green-text); }
+  .progress-step.active { color: var(--blue-text); font-weight: 600; }
+  @keyframes pulse-dot {
+    0%,100% { transform: scale(1); opacity:1; }
+    50% { transform: scale(1.15); opacity:.8; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn-spinner {
+    width: 18px; height: 18px; border: 2px solid currentColor;
+    border-top-color: transparent; border-radius: 50%;
+    animation: spin .7s linear infinite; flex-shrink: 0;
+  }
+
+  /* Sync bar */
+  .sync-bar {
+    display: none; align-items: center; gap: 8px;
+    font-size: 13px; padding: 10px 14px;
+    border-radius: var(--radius); margin-bottom: 12px;
+  }
+  .sync-bar svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .sync-ok { background: var(--green-bg); color: var(--green-text); display: flex; }
+  .sync-err { background: var(--warn-bg); color: var(--warn-text); display: flex; }
+
+  /* Form message */
+  .form-msg { font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; }
+
+  /* Log */
+  .log-filter { display: flex; gap: 8px; }
+  .log-entry { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 13px; margin-bottom: 10px; }
+  .log-entry-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .log-entry-name { font-size: 14px; font-weight: 600; }
+  .log-entry-ts { font-size: 11px; color: var(--text3); font-family: monospace; margin-top: 3px; }
+  .log-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; font-size: 12px; color: var(--text2); margin-top: 10px; }
+  .log-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .log-photos img { width: 100%; border-radius: 6px; border: 0.5px solid var(--border); display: block; }
+  .log-photo-label { font-size: 10px; color: var(--text3); margin-bottom: 3px; }
+  .empty-state { text-align: center; padding: 40px 16px; color: var(--text3); }
+  .empty-state svg { width: 36px; height: 36px; stroke: var(--text3); fill: none; margin: 0 auto 10px; display: block; }
+  .sync-chip { font-size: 10px; margin-top: 2px; }
+  .sync-chip.ok { color: var(--green-text); }
+  .sync-chip.warn { color: var(--warn-text); }
+
+  /* Export box */
+  .export-box { display: none; margin-top: 10px; font-size: 12px; font-family: monospace; white-space: pre-wrap; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px; word-break: break-all; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Log Loading Area</div>
+    <div class="header-sub" id="clock">--:--:--</div>
+  </div>
+  <div id="entry-badge" class="badge badge-blue">0 entri hari ini</div>
+</div>
+
+<div class="tab-row">
+  <button class="tab active" id="tab-input" onclick="switchTab('input')">&#128203; Input</button>
+  <button class="tab" id="tab-rekap" onclick="switchTab('rekap')">&#128203; Rekap</button>
+</div>
+
+<div class="wrap">
+
+  <!-- SYNC STATUS -->
+  <div class="sync-bar" id="sync-bar">
+    <svg id="sync-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="sync-msg">Terhubung ke Google Sheets</span>
+  </div>
+
+  <!-- ===================== FORM VIEW ===================== -->
+  <div class="view active" id="view-input">
+
+    <!-- Informasi dasar -->
+    <div class="card">
+      <div class="sec-title">Informasi dasar</div>
+
+      <label>Jenis transaksi <span class="required">*</span></label>
+      <select id="jenis">
+        <option value="">— Pilih —</option>
+        <option>KELUAR - Penjualan Online</option>
+        <option>KELUAR - DO Toko</option>
+        <option>KELUAR - Antar Store (STO)</option>
+        <option>MASUK - DC JABABEKA</option>
+        <option>MASUK - DC CIKUPA</option>
+        <option>MASUK - Antar Store (STO)</option>
+        <option>MASUK - Supplier ATK</option>
+      </select>
+
+      <label>NIP PIC / Pengantar <span class="required">*</span></label>
+      <input type="text" id="nip" placeholder="Masukkan NIP">
+
+      <label>Supervisor on-duty <span class="required">*</span></label>
+      <input type="text" id="spv" placeholder="Nama supervisor yang menyetujui">
+
+      <div class="row2" style="margin-top:12px">
+        <div>
+          <label style="margin-top:0">Tanggal <span class="required">*</span></label>
+          <input type="date" id="tgl">
+        </div>
+        <div>
+          <label style="margin-top:0">Jam <span class="required">*</span></label>
+          <input type="time" id="jam">
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail barang -->
+    <div class="card">
+      <div class="sec-title">Detail barang</div>
+
+      <label>Nomor dokumen <span class="required">*</span></label>
+      <input type="text" id="nodok" placeholder="Order ID / No. PO / No. Faktur / No. Retur">
+
+      <label>Nama penerima barang <span class="required">*</span></label>
+      <input type="text" id="penerima" placeholder="Nama lengkap penerima">
+
+      <label>Jumlah koli / unit <span class="required">*</span></label>
+      <input type="number" id="koli" placeholder="Cth: 3" min="1">
+
+      <label>Kondisi barang</label>
+      <select id="kondisi">
+        <option>Baik / utuh</option>
+        <option>Ada kerusakan minor</option>
+        <option>Rusak — perlu dicatat</option>
+      </select>
+
+      <label>Catatan tambahan</label>
+      <textarea id="catatan" rows="2" placeholder="Keterangan lain jika ada"></textarea>
+    </div>
+
+    <!-- Foto bukti -->
+    <div class="card">
+      <div class="sec-title">Foto bukti</div>
+      <p class="hint" style="margin-bottom:14px">Foto diambil langsung dari kamera. Timestamp otomatis tertanam. Tidak bisa dari galeri.</p>
+
+      <div class="slot-group-label">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--text2);fill:none;stroke-width:2;margin-right:6px" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Foto barang — 2 sisi wajib <span class="required">*</span>
+      </div>
+      <div class="photo-grid">
+        <div>
+          <div class="photo-slot-label">Sisi depan</div>
+          <div class="photo-btn" id="btn-f_depan" onclick="takePhoto('f_depan')">
+            <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Foto depan</span>
+          </div>
+          <div class="photo-wrap" id="prev-f_depan">
+            <canvas id="canvas-f_depan"></canvas>
+            <button class="retake-btn" onclick="retakePhoto('f_depan')">&#8635; Ulang</button>
+          </div>
+        </div>
+        <div>
+          <div class="photo-slot-label">Sisi belakang / samping</div>
+          <div class="photo-btn" id="btn-f_belakang" onclick="takePhoto('f_belakang')">
+            <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Foto sisi lain</span>
+          </div>
+          <div class="photo-wrap" id="prev-f_belakang">
+            <canvas id="canvas-f_belakang"></canvas>
+            <button class="retake-btn" onclick="retakePhoto('f_belakang')">&#8635; Ulang</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot-group-label" style="margin-top:16px">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--text2);fill:none;stroke-width:2;margin-right:6px" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Foto penerima <span class="required">*</span>
+      </div>
+      <div class="photo-btn" id="btn-f_penerima" onclick="takePhoto('f_penerima')">
+        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Foto penerima barang</span>
+      </div>
+      <div class="photo-wrap" id="prev-f_penerima">
+        <canvas id="canvas-f_penerima"></canvas>
+        <button class="retake-btn" onclick="retakePhoto('f_penerima')">&#8635; Ulang</button>
+      </div>
+
+      <div class="slot-group-label" style="margin-top:16px">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--text2);fill:none;stroke-width:2;margin-right:6px" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 12h.01M12 12h4"/></svg>
+        Foto plat nomor <span class="required">*</span>
+      </div>
+      <div class="photo-btn" id="btn-f_plat" onclick="takePhoto('f_plat')">
+        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Foto plat nomor kendaraan</span>
+      </div>
+      <div class="photo-wrap" id="prev-f_plat">
+        <canvas id="canvas-f_plat"></canvas>
+        <button class="retake-btn" onclick="retakePhoto('f_plat')">&#8635; Ulang</button>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Simpan &amp; kirim ke Sheets
+    </button>
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="progress-steps">
+        <div class="progress-step" id="step-1">
+          <div class="step-dot">1</div>
+          <span>Validasi</span>
+        </div>
+        <div class="progress-step" id="step-2">
+          <div class="step-dot">2</div>
+          <span>Kompres foto</span>
+        </div>
+        <div class="progress-step" id="step-3">
+          <div class="step-dot">3</div>
+          <span>Upload</span>
+        </div>
+        <div class="progress-step" id="step-4">
+          <div class="step-dot">&#10003;</div>
+          <span>Selesai</span>
+        </div>
+      </div>
+    </div>
+    <div class="form-msg" id="form-msg"></div>
+
+  </div><!-- /view-input -->
+
+  <!-- ===================== REKAP VIEW ===================== -->
+  <div class="view" id="view-rekap">
+    <div class="card" style="padding:12px 14px">
+      <div class="log-filter">
+        <input type="date" id="filter-date" style="flex:1;font-size:13px" onchange="renderLog()">
+        <select id="filter-jenis" style="flex:1;font-size:12px" onchange="renderLog()">
+          <option value="">Semua jenis</option>
+          <option value="KELUAR - Penjualan Online">KELUAR - Online</option>
+          <option value="KELUAR - DO Toko">KELUAR - DO Toko</option>
+          <option value="KELUAR - Antar Store (STO)">KELUAR - STO</option>
+          <option value="MASUK - DC JABABEKA">MASUK - DC JABABEKA</option>
+          <option value="MASUK - DC CIKUPA">MASUK - DC CIKUPA</option>
+          <option value="MASUK - Antar Store (STO)">MASUK - STO</option>
+          <option value="MASUK - Supplier ATK">MASUK - Supplier ATK</option>
+        </select>
+      </div>
+      <button class="submit-btn" id="refresh-btn" style="margin-top:10px;padding:10px;font-size:13px;background:var(--bg2);color:var(--text2);border-color:var(--border2)" onclick="fetchFromSheets()">
+        &#8635; Refresh data dari Google Sheets
+      </button>
+      <div id="refresh-msg" style="font-size:12px;color:var(--text3);margin-top:6px;text-align:center"></div>
+    </div>
+    <div id="log-list"></div>
+    <button class="submit-btn" style="background:var(--bg2);color:var(--text2);border-color:var(--border2)" onclick="exportLog()">
+      &#8681; Export rekap (copy teks)
+    </button>
+    <div class="export-box" id="export-box"></div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- Input file per slot, agar kamera bisa dibuka dengan benar di setiap slot -->
+<input type="file" id="file-input-f_depan"    accept="image/*" capture="environment" style="display:none" onchange="handlePhoto('f_depan', this)">
+<input type="file" id="file-input-f_belakang" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto('f_belakang', this)">
+<input type="file" id="file-input-f_penerima" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto('f_penerima', this)">
+<input type="file" id="file-input-f_plat"     accept="image/*" capture="environment" style="display:none" onchange="handlePhoto('f_plat', this)">
+
+<script>
+var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwvj4xeZvz7r9XRNGbCEvUtzMNhwlCNNK7CLWO3CtT3MNtfPuR1HCgPJQrFo48HOEbb/exec';
+var SLOTS = ['f_depan','f_belakang','f_penerima','f_plat'];
+var photoData = {};
+var logs = [];
+
+try { logs = JSON.parse(localStorage.getItem('loading_logs_v3') || '[]'); } catch(e) {}
+
+function padZ(n){ return n < 10 ? '0'+n : ''+n; }
+function nowStr(){
+  var d = new Date();
+  return d.getFullYear()+'-'+padZ(d.getMonth()+1)+'-'+padZ(d.getDate())+
+         ' '+padZ(d.getHours())+':'+padZ(d.getMinutes())+':'+padZ(d.getSeconds());
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+'-'+padZ(d.getMonth()+1)+'-'+padZ(d.getDate());
+}
+function updateClock(){ document.getElementById('clock').textContent = nowStr(); setTimeout(updateClock, 1000); }
+updateClock();
+
+function setDefaults(){
+  var d = new Date();
+  document.getElementById('tgl').value = todayStr();
+  document.getElementById('jam').value = padZ(d.getHours())+':'+padZ(d.getMinutes());
+}
+setDefaults();
+
+function updateBadge(){
+  var t = todayStr();
+  var c = logs.filter(function(l){ return l.ts && l.ts.indexOf(t) === 0; }).length;
+  document.getElementById('entry-badge').textContent = c + ' entri hari ini';
+}
+updateBadge();
+
+function switchTab(t){
+  document.getElementById('tab-input').classList.toggle('active', t === 'input');
+  document.getElementById('tab-rekap').classList.toggle('active', t === 'rekap');
+  document.getElementById('view-input').classList.toggle('active', t === 'input');
+  document.getElementById('view-rekap').classList.toggle('active', t === 'rekap');
+  if(t === 'rekap'){
+    document.getElementById('filter-date').value = todayStr();
+    renderLog();
+    fetchFromSheets();
+  }
+}
+
+function takePhoto(slot){
+  // Reset input agar onchange tetap terpicu meski foto sama
+  var fi = document.getElementById('file-input-' + slot);
+  fi.value = '';
+  fi.click();
+}
+
+function handlePhoto(slot, fi){
+  if(!fi.files || !fi.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.getElementById('canvas-'+slot);
+      var ratio = img.width / img.height;
+      var w = Math.min(img.width, 600);
+      var h = Math.round(w / ratio);
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      var ts = nowStr();
+      var barH = 24;
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(0, h - barH, w, barH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(ts, 7, h - 8);
+      photoData[slot] = canvas.toDataURL('image/jpeg', 0.5);
+      document.getElementById('prev-'+slot).style.display = 'block';
+      document.getElementById('btn-'+slot).style.display = 'none';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(fi.files[0]);
+}
+
+function retakePhoto(slot){
+  delete photoData[slot];
+  document.getElementById('prev-'+slot).style.display = 'none';
+  document.getElementById('btn-'+slot).style.display = 'flex';
+}
+
+function setStep(stepNum){
+  // stepNum: 1=validasi, 2=kompres, 3=upload, 4=selesai
+  var pcts = [0, 15, 45, 75, 100];
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('progress-bar').style.width = pcts[stepNum] + '%';
+  for(var i = 1; i <= 4; i++){
+    var el = document.getElementById('step-' + i);
+    el.classList.remove('done','active');
+    if(i < stepNum) el.classList.add('done');
+    else if(i === stepNum) el.classList.add('active');
+  }
+}
+
+function setProgress(pct){
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function showSync(ok, msg){
+  var bar = document.getElementById('sync-bar');
+  bar.className = 'sync-bar ' + (ok ? 'sync-ok' : 'sync-err');
+  bar.style.display = 'flex';
+  var icon = document.getElementById('sync-icon');
+  if(ok){
+    icon.innerHTML = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+  } else {
+    icon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>';
+  }
+  document.getElementById('sync-msg').textContent = msg;
+}
+
+/**
+ * Kompres gambar base64 ke ukuran & kualitas yang diinginkan.
+ * maxW/maxH: dimensi maksimum (px), quality: 0-1 JPEG quality
+ */
+function compressImage(base64, maxW, maxH, quality){
+  return new Promise(function(resolve){
+    var img = new Image();
+    img.onload = function(){
+      var w = img.width, h = img.height;
+      // Hitung ulang dimensi dengan mempertahankan rasio
+      if(w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+      if(h > maxH){ w = Math.round(w * maxH / h); h = maxH; }
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var ctx = cv.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(cv.toDataURL('image/jpeg', quality));
+    };
+    img.src = base64;
+  });
+}
+
+function fetchFromSheets(){
+  var btn = document.getElementById('refresh-btn');
+  var msg = document.getElementById('refresh-msg');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-spinner" style="width:14px;height:14px;border-width:1.5px"></span> Mengambil data...';
+  msg.textContent = '';
+
+  // Google Apps Script GET endpoint — harus mengembalikan JSON array dari semua baris Sheets
+  fetch(SHEETS_URL + '?action=getAll')
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if(!Array.isArray(data)) throw new Error('Format tidak dikenali');
+      // Merge: gabung data dari Sheets dengan data lokal (hindari duplikat berdasarkan ts+nodok)
+      var existingKeys = {};
+      logs.forEach(function(l){ existingKeys[l.ts + '_' + l.nodok] = true; });
+      var added = 0;
+      data.forEach(function(row){
+        var key = row.ts + '_' + row.nodok;
+        if(!existingKeys[key]){
+          row.synced = true;
+          logs.push(row);
+          existingKeys[key] = true;
+          added++;
+        }
+      });
+      // Urutkan berdasarkan timestamp
+      logs.sort(function(a,b){ return (a.ts||'').localeCompare(b.ts||''); });
+      try { localStorage.setItem('loading_logs_v3', JSON.stringify(logs)); } catch(e){}
+      updateBadge();
+      renderLog();
+      msg.style.color = 'var(--green-text)';
+      msg.textContent = added > 0 ? (added + ' entri baru dimuat dari Sheets') : 'Data sudah terkini';
+    })
+    .catch(function(err){
+      msg.style.color = 'var(--warn-text)';
+      msg.textContent = 'Gagal ambil data dari Sheets. Cek koneksi internet.';
+    })
+    .finally(function(){
+      btn.disabled = false;
+      btn.innerHTML = '&#8635; Refresh data dari Google Sheets';
+    });
+}
+
+function submitForm(){
+  var jenis    = document.getElementById('jenis').value;
+  var nip      = document.getElementById('nip').value.trim();
+  var spv      = document.getElementById('spv').value.trim();
+  var tgl      = document.getElementById('tgl').value;
+  var jam      = document.getElementById('jam').value;
+  var nodok    = document.getElementById('nodok').value.trim();
+  var penerima = document.getElementById('penerima').value.trim();
+  var koli     = document.getElementById('koli').value.trim();
+  var msg      = document.getElementById('form-msg');
+
+  if(!jenis || !nip || !spv || !tgl || !jam || !nodok || !penerima || !koli){
+    msg.style.color = 'var(--danger-text)';
+    msg.textContent = 'Lengkapi semua field yang bertanda *';
+    return;
+  }
+  var missing = SLOTS.filter(function(s){ return !photoData[s]; });
+  if(missing.length > 0){
+    msg.style.color = 'var(--danger-text)';
+    msg.textContent = 'Semua foto wajib diambil (' + missing.length + ' foto belum lengkap)';
+    return;
+  }
+
+  var btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-spinner"></span> Memproses...';
+  msg.style.color = 'var(--text2)';
+  msg.textContent = '';
+
+  // Step 1 — Validasi selesai
+  setStep(1);
+  msg.textContent = 'Validasi data selesai...';
+
+  // Step 2 — Kompres semua foto
+  setTimeout(function(){
+    setStep(2);
+    msg.textContent = 'Mengompres 4 foto...';
+
+    // Kompres: max 900x900px, quality 0.55 — cukup jelas tapi jauh lebih kecil
+    var compressJobs = SLOTS.map(function(s){
+      return compressImage(photoData[s], 900, 900, 0.55);
+    });
+
+    Promise.all(compressJobs).then(function(compressed){
+      var entry = {
+        ts: nowStr(), tgl: tgl, jam: jam, jenis: jenis,
+        nip: nip, spv: spv, nodok: nodok, penerima: penerima,
+        koli: koli,
+        kondisi: document.getElementById('kondisi').value,
+        catatan: document.getElementById('catatan').value.trim(),
+        f_depan:    compressed[0] || null,
+        f_belakang: compressed[1] || null,
+        f_penerima: compressed[2] || null,
+        f_plat:     compressed[3] || null,
+        synced: false
+      };
+
+      // Hitung ukuran payload untuk info user
+      var payloadKB = Math.round(JSON.stringify(entry).length / 1024);
+
+      // Step 3 — Upload
+      setStep(3);
+      msg.textContent = 'Mengupload ke Google Sheets... (' + payloadKB + ' KB)';
+
+      fetch(SHEETS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry)
+      }).then(function(){
+        // Step 4 — Selesai
+        setStep(4);
+        entry.synced = true;
+        logs.push(entry);
+        try { localStorage.setItem('loading_logs_v3', JSON.stringify(logs)); } catch(e){}
+        updateBadge();
+        showSync(true, 'Berhasil dikirim ke Google Sheets — ' + nowStr());
+        msg.style.color = 'var(--green-text)';
+        msg.textContent = 'Data & foto berhasil masuk ke Google Sheets!';
+        btn.disabled = false;
+        btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Simpan &amp; kirim ke Sheets';
+        resetForm();
+        setTimeout(function(){
+          msg.textContent = '';
+          document.getElementById('progress-wrap').style.display = 'none';
+          // Reset step dots
+          for(var i=1;i<=4;i++) document.getElementById('step-'+i).classList.remove('done','active');
+        }, 5000);
+      }).catch(function(){
+        setProgress(0);
+        entry.synced = false;
+        logs.push(entry);
+        try { localStorage.setItem('loading_logs_v3', JSON.stringify(logs)); } catch(e){}
+        updateBadge();
+        showSync(false, 'Koneksi gagal — data tersimpan lokal di HP ini');
+        msg.style.color = 'var(--warn-text)';
+        msg.textContent = 'Gagal kirim. Data tersimpan lokal, coba lagi saat sinyal baik.';
+        btn.disabled = false;
+        btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Simpan &amp; kirim ke Sheets';
+        setTimeout(function(){ document.getElementById('progress-wrap').style.display = 'none'; }, 4000);
+      });
+    });
+  }, 100); // sedikit delay agar UI update step-1 dulu
+}
+
+function resetForm(){
+  ['jenis','nodok','penerima','koli','catatan','nip','spv'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.value = '';
+  });
+  document.getElementById('kondisi').value = 'Baik / utuh';
+  setDefaults();
+  SLOTS.forEach(function(s){ retakePhoto(s); });
+  photoData = {};
+}
+
+function typeBadgeClass(jenis){
+  if(!jenis) return 'badge-danger';
+  if(jenis.indexOf('KELUAR') > -1) return 'badge-blue';
+  if(jenis.indexOf('MASUK') > -1)  return 'badge-green';
+  return 'badge-warn';
+}
+
+function renderLog(){
+  var fd = document.getElementById('filter-date').value || todayStr();
+  var fj = document.getElementById('filter-jenis').value;
+  var filtered = logs.filter(function(l){
+    return l.ts && l.ts.indexOf(fd) === 0 && (!fj || l.jenis === fj);
+  });
+  var el = document.getElementById('log-list');
+  if(filtered.length === 0){
+    el.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Belum ada entri untuk filter ini</div>';
+    return;
+  }
+  var html = '';
+  filtered.slice().reverse().forEach(function(l){
+    var jShort = l.jenis ? l.jenis.split(' — ')[0] : '-';
+    html += '<div class="log-entry">';
+    html += '<div class="log-entry-head">';
+    html += '<div><div class="log-entry-name">'+esc(l.penerima)+'</div>';
+    html += '<div class="log-entry-ts">'+esc(l.tgl)+' '+esc(l.jam)+'</div>';
+    html += '<div class="sync-chip '+(l.synced?'ok':'warn')+'">'+(l.synced?'&#9729; Google Sheets':'&#9888; Tersimpan lokal')+'</div></div>';
+    html += '<span class="badge '+typeBadgeClass(l.jenis)+'">'+esc(jShort)+'</span>';
+    html += '</div>';
+    html += '<div class="log-meta-grid">';
+    html += '<div>&#128196; '+esc(l.nodok)+'</div>';
+    html += '<div>&#128230; '+esc(l.koli)+' koli</div>';
+    html += '<div>&#128100; NIP: '+esc(l.nip)+'</div>';
+    html += '<div>&#128737; SPV: '+esc(l.spv)+'</div>';
+    if(l.kondisi && l.kondisi !== 'Baik / utuh'){
+      html += '<div style="grid-column:span 2;color:var(--warn-text)">&#9888; '+esc(l.kondisi)+'</div>';
+    }
+    if(l.catatan){
+      html += '<div style="grid-column:span 2">&#128221; '+esc(l.catatan)+'</div>';
+    }
+    html += '</div>';
+    var fotoKeys = [{k:'f_depan',lbl:'Depan'},{k:'f_belakang',lbl:'Belakang'},{k:'f_penerima',lbl:'Penerima'},{k:'f_plat',lbl:'Plat'}];
+    html += '<div class="log-photos">';
+    fotoKeys.forEach(function(f){
+      if(l[f.k]){
+        html += '<div><div class="log-photo-label">'+f.lbl+'</div><img src="'+l[f.k]+'" alt="foto '+f.lbl+'"></div>';
+      }
+    });
+    html += '</div></div>';
+  });
+  el.innerHTML = html;
+}
+
+function exportLog(){
+  var fd = document.getElementById('filter-date').value || todayStr();
+  var filtered = logs.filter(function(l){ return l.ts && l.ts.indexOf(fd) === 0; });
+  if(filtered.length === 0){ alert('Tidak ada data untuk tanggal ini'); return; }
+  var out = '=== LOG LOADING — ' + fd + ' ===\nTotal: ' + filtered.length + ' entri\n\n';
+  filtered.forEach(function(l, i){
+    out += '[' + (i+1) + '] ' + l.tgl + ' ' + l.jam + (l.synced ? '  ✓ Sheets' : '  ⚠ Lokal') + '\n';
+    out += 'Jenis      : ' + l.jenis + '\n';
+    out += 'NIP PIC    : ' + l.nip + '\n';
+    out += 'Supervisor : ' + l.spv + '\n';
+    out += 'Dokumen    : ' + l.nodok + '\n';
+    out += 'Penerima   : ' + l.penerima + '\n';
+    out += 'Koli       : ' + l.koli + '\n';
+    out += 'Kondisi    : ' + l.kondisi + '\n';
+    if(l.catatan) out += 'Catatan    : ' + l.catatan + '\n';
+    out += '\n';
+  });
+  var box = document.getElementById('export-box');
+  box.textContent = out;
+  box.style.display = 'block';
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(out)
+      .then(function(){ alert('Rekap berhasil disalin ke clipboard!'); })
+      .catch(function(){});
+  }
+}
+
+function esc(s){
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
